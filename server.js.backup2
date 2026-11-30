@@ -1,0 +1,806 @@
+
+const express = require("express");
+const cors = require("cors");
+require("dotenv").config();
+
+const app = express();
+
+app.use(cors());
+app.use(express.json({ limit: "1mb" }));
+
+const LAST_VERIFIED = "2026-11-29";
+
+// ==========================================
+// 1. GOVERNMENT SCHEMES - ALL 7 PRESERVED
+// ==========================================
+
+const schemes = [
+  {
+    id: 1,
+    name: "PM Kisan Samman Nidhi",
+    nameTa: "பிரதம மந்திரி கிசான் சம்மான் நிதி",
+    category: "Agriculture",
+    description: "Income support of INR 6,000 per year in three equal installments for eligible landholding farmer families.",
+    descriptionTa: "தகுதியுள்ள நிலம் வைத்திருக்கும் விவசாயக் குடும்பங்களுக்கு ஆண்டுக்கு ரூ.6,000 மூன்று தவணைகளாக வழங்கப்படுகிறது.",
+    benefits: "INR 6,000 per year in three installments, subject to eligibility.",
+    benefitsTa: "தகுதியின் அடிப்படையில் ஆண்டுக்கு ரூ.6,000 மூன்று தவணைகளாக வழங்கப்படுகிறது.",
+    officialUrl: "https://pmkisan.gov.in/",
+    lastVerified: LAST_VERIFIED
+  },
+  {
+    id: 2,
+    name: "Ayushman Bharat PM-JAY",
+    nameTa: "ஆயுஷ்மான் பாரத் பிரதான் மந்திரி ஜன் ஆரோக்கிய யோஜனா",
+    category: "Healthcare",
+    description: "Hospitalization health coverage for eligible families. Eligible senior citizens aged 70 and above are also covered under the expanded scheme, subject to applicable rules.",
+    descriptionTa: "தகுதியுள்ள குடும்பங்களுக்கு மருத்துவமனை சிகிச்சைக்கான மருத்துவக் காப்பீடு வழங்கப்படுகிறது. 70 வயது மற்றும் அதற்கு மேற்பட்ட மூத்த குடிமக்களுக்கும் விரிவாக்கப்பட்ட திட்டத்தின் கீழ் உதவி கிடைக்கலாம்.",
+    benefits: "Up to INR 5 lakh health cover per eligible family per year.",
+    benefitsTa: "தகுதியுள்ள குடும்பத்திற்கு ஆண்டுக்கு ரூ.5 லட்சம் வரை மருத்துவக் காப்பீடு.",
+    officialUrl: "https://beneficiary.nha.gov.in/",
+    lastVerified: LAST_VERIFIED
+  },
+  {
+    id: 3,
+    name: "Pradhan Mantri Ujjwala Yojana",
+    nameTa: "பிரதான் மந்திரி உஜ்வாலா யோஜனா",
+    category: "Women and Family",
+    description: "LPG connection assistance for eligible women from poor households.",
+    descriptionTa: "ஏழைக் குடும்பங்களைச் சேர்ந்த தகுதியுள்ள பெண்களுக்கு LPG எரிவாயு இணைப்பு உதவி வழங்கப்படுகிறது.",
+    benefits: "LPG connection assistance under applicable scheme guidelines.",
+    benefitsTa: "திட்ட விதிமுறைகளின்படி LPG எரிவாயு இணைப்பு உதவி.",
+    officialUrl: "https://www.pmuy.gov.in/",
+    lastVerified: LAST_VERIFIED
+  },
+  {
+    id: 4,
+    name: "Pradhan Mantri Fasal Bima Yojana",
+    nameTa: "பிரதான் மந்திரி ஃபசல் பீமா யோஜனா",
+    category: "Agriculture",
+    description: "Crop insurance for eligible farmers against specified crop losses and risks under notified crops and seasons.",
+    descriptionTa: "அறிவிக்கப்பட்ட பயிர்கள் மற்றும் பருவங்களுக்கு உட்பட்டு, குறிப்பிட்ட பயிர் இழப்புகளுக்கு தகுதியுள்ள விவசாயிகளுக்கு பயிர்க் காப்பீடு வழங்கப்படுகிறது.",
+    benefits: "Crop insurance subject to notified crops, season, premium and scheme guidelines.",
+    benefitsTa: "அறிவிக்கப்பட்ட பயிர்கள், பருவம், காப்பீட்டுத் தொகை மற்றும் திட்ட விதிகளின் அடிப்படையில் பயிர்க் காப்பீடு.",
+    officialUrl: "https://pmfby.gov.in/",
+    lastVerified: LAST_VERIFIED
+  },
+  {
+    id: 5,
+    name: "National Scholarship Portal",
+    nameTa: "தேசிய கல்வி உதவித்தொகை இணையதளம்",
+    category: "Education",
+    description: "A government portal where students can discover and apply for eligible central and state scholarship schemes.",
+    descriptionTa: "மத்திய மற்றும் மாநில அரசுகளின் தகுதியான கல்வி உதவித்தொகை திட்டங்களை மாணவர்கள் அறிந்து விண்ணப்பிக்க உதவும் அரசு இணையதளம்.",
+    benefits: "Scholarship amounts and eligibility vary by individual scheme, course and student category.",
+    benefitsTa: "கல்வி உதவித்தொகைத் தொகையும் தகுதியும் திட்டம், படிப்பு மற்றும் மாணவர் பிரிவைப் பொறுத்து மாறுபடும்.",
+    officialUrl: "https://scholarships.gov.in/",
+    lastVerified: LAST_VERIFIED
+  },
+  {
+    id: 6,
+    name: "PM Vishwakarma",
+    nameTa: "பிரதான் மந்திரி விஸ்வகர்மா திட்டம்",
+    category: "Employment and Skills",
+    description: "Support for eligible traditional artisans and craftspeople through recognition, skill training, toolkit incentives and affordable credit.",
+    descriptionTa: "பாரம்பரிய கைவினைஞர்களுக்கு அங்கீகாரம், திறன் பயிற்சி, கருவிகள் வாங்குவதற்கான ஊக்கத்தொகை மற்றும் கடன் உதவி வழங்கும் திட்டம்.",
+    benefits: "Eligible benefits include toolkit incentive up to INR 15,000, training stipend of INR 500 per day and collateral-free loans in two tranches up to INR 3 lakh at a concessional interest rate.",
+    benefitsTa: "தகுதியுள்ள பயனாளிகளுக்கு ரூ.15,000 வரை கருவிகள் ஊக்கத்தொகை, பயிற்சியின்போது தினமும் ரூ.500 மற்றும் சலுகை வட்டியில் இரண்டு தவணைகளாக ரூ.3 லட்சம் வரை பிணையில்லா கடன் கிடைக்கலாம்.",
+    officialUrl: "https://pmvishwakarma.gov.in/",
+    lastVerified: LAST_VERIFIED
+  },
+  {
+    id: 7,
+    name: "PM SVANidhi",
+    nameTa: "பிரதான் மந்திரி ஸ்வநிதி திட்டம்",
+    category: "Small Business",
+    description: "Collateral-free working capital loan support for eligible street vendors to support their businesses.",
+    descriptionTa: "தெருவோர வியாபாரிகள் தங்கள் தொழிலை மேம்படுத்துவதற்காக தகுதியின் அடிப்படையில் பிணையில்லா நடைமுறை மூலதனக் கடன் உதவி பெறலாம்.",
+    benefits: "Progressive loan tranches of up to INR 15,000, INR 25,000 and INR 50,000, subject to scheme conditions. Other incentives may apply.",
+    benefitsTa: "திட்ட விதிகளுக்கு உட்பட்டு ரூ.15,000, ரூ.25,000 மற்றும் ரூ.50,000 வரை படிப்படியாகக் கடன் உதவி கிடைக்கலாம். பிற சலுகைகளும் பொருந்தலாம்.",
+    officialUrl: "https://pmsvanidhi.mohua.gov.in/",
+    lastVerified: LAST_VERIFIED
+  }
+];
+
+// ==========================================
+// 2. TEXT NORMALIZATION
+// ==========================================
+
+function normalizeText(text) {
+  return String(text || "")
+    .toLowerCase()
+    .normalize("NFKC")
+    .replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function getWords(text) {
+  return normalizeText(text).split(" ").filter(Boolean);
+}
+
+function containsPhrase(question, phrase) {
+  const normalizedQuestion = ` ${normalizeText(question)} `;
+  const normalizedPhrase = ` ${normalizeText(phrase)} `;
+
+  return normalizedQuestion.includes(normalizedPhrase);
+}
+
+// ==========================================
+// 3. SCHEME MATCHING DATA
+// ==========================================
+
+const intents = [
+  {
+    schemeId: 1,
+    phrases: [
+      "pm kisan",
+      "pmkisan",
+      "kisan samman nidhi",
+      "farmer",
+      "farmers",
+      "farmer assistance",
+      "farmer financial assistance",
+      "financial help for farmers",
+      "money for farmers",
+      "income support for farmers",
+      "agriculture financial support",
+      "government help for farmers",
+      "farmer income support",
+      "farmer payment",
+      "farmer installment",
+      "farming assistance",
+      "help with farming",
+      "agriculture scheme",
+      "agricultural scheme",
+      "vivasayigalukku udhavi",
+      "vivasayathukku udhavi",
+      "vivasayi panam",
+      "vivasayi thittam",
+      "vivasayigalukku panam",
+      "uzhavar udhavi",
+      "விவசாயிகளுக்கு உதவி",
+      "விவசாயத்திற்கு உதவி",
+      "விவசாயிகளுக்கு பணம்",
+      "விவசாயி திட்டம்",
+      "விவசாய நிதியுதவி",
+      "உழவர் உதவி"
+    ],
+    keywords: [
+      "kisan",
+      "farmer",
+      "farmers",
+      "farming",
+      "agriculture",
+      "agricultural",
+      "cultivator",
+      "cultivators",
+      "vivasayi",
+      "vivasayigal",
+      "vivasayam",
+      "uzhavar",
+      "கிசான்",
+      "விவசாயி",
+      "விவசாயிகள்",
+      "விவசாயம்",
+      "உழவர்"
+    ]
+  },
+  {
+    schemeId: 2,
+    phrases: [
+      "ayushman bharat",
+      "ayushman card",
+      "pm jay",
+      "pmjay",
+      "health insurance",
+      "medical insurance",
+      "government health insurance",
+      "hospital treatment assistance",
+      "medical expenses help",
+      "financial help for treatment",
+      "free hospital treatment",
+      "healthcare support",
+      "medical coverage",
+      "health card",
+      "maruthuva udhavi",
+      "maruthuva kaapidu",
+      "maruthuva selavu",
+      "maruthuva card",
+      "மருத்துவ உதவி",
+      "மருத்துவ காப்பீடு",
+      "மருத்துவக் காப்பீடு",
+      "மருத்துவ செலவு",
+      "மருத்துவமனை செலவு",
+      "மருத்துவ சிகிச்சை",
+      "மருத்துவ அட்டை",
+      "உடல்நல உதவி"
+    ],
+    keywords: [
+      "ayushman",
+      "healthcare",
+      "health",
+      "hospital",
+      "medical",
+      "treatment",
+      "maruthuva",
+      "maruthuvam",
+      "sigichai",
+      "மருத்துவம்",
+      "மருத்துவமனை",
+      "சிகிச்சை",
+      "காப்பீடு",
+      "உடல்நலம்"
+    ]
+  },
+  {
+    schemeId: 3,
+    phrases: [
+      "ujjwala yojana",
+      "pm ujjwala",
+      "ujjwala scheme",
+      "lpg connection",
+      "gas connection",
+      "cooking gas connection",
+      "gas connection assistance",
+      "government gas scheme",
+      "free gas connection",
+      "gas for poor families",
+      "cooking gas assistance",
+      "samayal erivayu",
+      "samayal gas",
+      "pengalukku udhavi",
+      "pengal thittam",
+      "gas inaippu",
+      "samayal gas inaippu",
+      "pengalukku gas",
+      "பெண்களுக்கு உதவி",
+      "பெண்கள் திட்டம்",
+      "எரிவாயு இணைப்பு",
+      "சமையல் எரிவாயு",
+      "சமையல் எரிவாயு இணைப்பு",
+      "உஜ்வாலா திட்டம்",
+      "பெண்களுக்கான திட்டம்",
+      "கேஸ் இணைப்பு"
+    ],
+    keywords: [
+      "ujjwala",
+      "lpg",
+      "samayal",
+      "erivayu",
+      "எரிவாயு",
+      "உஜ்வாலா"
+    ]
+  },
+  {
+    schemeId: 4,
+    phrases: [
+      "fasal bima",
+      "pmfby",
+      "crop insurance",
+      "crop damage",
+      "crop damage insurance",
+      "crop loss",
+      "crop loss insurance",
+      "crop loss assistance",
+      "insurance for farmers",
+      "farmer crop protection",
+      "natural disaster crop loss",
+      "farmer",
+      "farmers",
+      "agriculture scheme",
+      "agricultural scheme",
+      "farming assistance",
+      "payir kaapidu",
+      "vivasaya kaapidu",
+      "payir insurance",
+      "payir damage",
+      "payir izhappu",
+      "பயிர் காப்பீடு",
+      "பயிர் சேதம்",
+      "பயிர் இழப்பு",
+      "விவசாய காப்பீடு",
+      "பயிர் பாதுகாப்பு",
+      "பயிர் இழப்பீடு",
+      "விவசாயி",
+      "விவசாயிகள்"
+    ],
+    keywords: [
+      "pmfby",
+      "fasal",
+      "crop",
+      "farmer",
+      "farmers",
+      "farming",
+      "agriculture",
+      "agricultural",
+      "payir",
+      "பயிர்",
+      "விவசாயி",
+      "விவசாயிகள்",
+      "விவசாயம்"
+    ]
+  },
+  {
+    schemeId: 5,
+    phrases: [
+      "student scholarship",
+      "scholarship",
+      "scholarships",
+      "scholarship for students",
+      "college scholarship",
+      "school scholarship",
+      "education financial assistance",
+      "education support",
+      "scholarship portal",
+      "national scholarship",
+      "student financial help",
+      "college fees assistance",
+      "kalvi udhavi",
+      "maanavar udhavi",
+      "padippukku udhavi",
+      "kalvi uthavithogai",
+      "மாணவர் உதவி",
+      "மாணவர்களுக்கு உதவி",
+      "கல்வி உதவி",
+      "கல்வி உதவித்தொகை",
+      "கல்லூரி உதவித்தொகை",
+      "படிப்புக்கு உதவி",
+      "பள்ளி உதவித்தொகை"
+    ],
+    keywords: [
+      "scholarship",
+      "scholarships",
+      "student",
+      "students",
+      "education",
+      "school",
+      "college",
+      "maanavar",
+      "kalvi",
+      "மாணவர்",
+      "மாணவர்கள்",
+      "கல்வி"
+    ]
+  },
+  {
+    schemeId: 6,
+    phrases: [
+      "pm vishwakarma",
+      "vishwakarma yojana",
+      "artisan support",
+      "craftsman assistance",
+      "traditional artisan loan",
+      "artisan training",
+      "toolkit assistance",
+      "skill training",
+      "skill training and financial support",
+      "skill training for artisans",
+      "carpenter government scheme",
+      "carpenter scheme",
+      "carpenter support",
+      "blacksmith assistance",
+      "thatcher scheme",
+      "tailor government scheme",
+      "kai vinai udhavi",
+      "thozhil payirchi",
+      "கைவினைஞர் உதவி",
+      "கைவினை தொழில்",
+      "தொழில் பயிற்சி",
+      "கருவிகள் உதவி",
+      "விஸ்வகர்மா திட்டம்",
+      "தச்சர் உதவி",
+      "தையல் தொழில் உதவி"
+    ],
+    keywords: [
+      "vishwakarma",
+      "artisan",
+      "craftsman",
+      "carpenter",
+      "blacksmith",
+      "tailor",
+      "கைவினைஞர்",
+      "விஸ்வகர்மா"
+    ]
+  },
+  {
+    schemeId: 7,
+    phrases: [
+      "pm svanidhi",
+      "svanidhi scheme",
+      "street vendor",
+      "street vendors",
+      "street vendor loan",
+      "street vendor assistance",
+      "small business loan",
+      "small street business loan",
+      "loan for my street business",
+      "loan for street business",
+      "street business loan",
+      "loan for my small street business",
+      "working capital loan for street vendors",
+      "loan for roadside business",
+      "hawker loan",
+      "roadside shop loan",
+      "small vendor loan",
+      "street seller assistance",
+      "vending business support",
+      "theruvora viyabari",
+      "siru viyabaram",
+      "வியாபாரி கடன்",
+      "தெருவோர வியாபாரி",
+      "சிறு வியாபாரம்",
+      "தெருவோர கடை",
+      "வியாபாரத்திற்கு கடன்",
+      "சிறு தொழில் கடன்"
+    ],
+    keywords: [
+      "svanidhi",
+      "vendor",
+      "vendors",
+      "hawker",
+      "viyabari",
+      "வியாபாரி",
+      "வியாபாரிகள்"
+    ]
+  }
+];
+
+// ==========================================
+// 4. LANGUAGE DETECTION
+// ==========================================
+
+function detectLanguage(message, requestedLanguage = "") {
+  const containsTamil = /[\u0B80-\u0BFF]/.test(message);
+
+  const tanglishWords = [
+    "vivasayi",
+    "vivasayigal",
+    "vivasayathukku",
+    "vivasayigalukku",
+    "vivasayam",
+    "pengal",
+    "pengalukku",
+    "penkal",
+    "maruthuva",
+    "maruthuvam",
+    "udhavi",
+    "venum",
+    "irukku",
+    "enakku",
+    "thittam",
+    "uzhavar",
+    "kaapidu",
+    "kidaikkuma",
+    "kudumbam",
+    "samayal",
+    "erivayu",
+    "panam",
+    "epdi",
+    "eppadi",
+    "enna",
+    "thevai",
+    "vazhi",
+    "kalvi",
+    "maanavar",
+    "padippu",
+    "viyabari",
+    "payir",
+    "izhappu",
+    "thozhil",
+    "kadan",
+    "vivasaayi"
+  ];
+
+  const words = getWords(message);
+  const isTanglish = tanglishWords.some(word => words.includes(word));
+
+  const requested = String(requestedLanguage).toLowerCase();
+
+  if (containsTamil || isTanglish) {
+    return "ta";
+  }
+
+  if (["ta", "tamil", "தமிழ்"].includes(requested)) {
+    return "ta";
+  }
+
+  return "en";
+}
+
+// ==========================================
+// 5. IMPROVED SCHEME MATCHING - VERSION 3.3
+// ==========================================
+
+function matchSchemes(question) {
+  const questionWords = getWords(question);
+  const results = [];
+
+  intents.forEach(intent => {
+    let phraseScore = 0;
+    const matchedKeywords = new Set();
+
+    // Exact phrase matching
+    intent.phrases.forEach(phrase => {
+      if (containsPhrase(question, phrase)) {
+        phraseScore += 5;
+      }
+    });
+
+    // Individual keyword matching
+    intent.keywords.forEach(keyword => {
+      const normalizedKeyword = normalizeText(keyword);
+
+      if (questionWords.includes(normalizedKeyword)) {
+        matchedKeywords.add(normalizedKeyword);
+      }
+    });
+
+    // Each meaningful keyword contributes 2 points.
+    // One strong keyword is now sufficient.
+    const keywordScore = matchedKeywords.size * 2;
+
+    const totalScore = phraseScore + keywordScore;
+
+    if (totalScore >= 2) {
+      const scheme = schemes.find(
+        item => item.id === intent.schemeId
+      );
+
+      if (scheme) {
+        results.push({
+          scheme,
+          score: totalScore
+        });
+      }
+    }
+  });
+
+  return results.sort((a, b) => b.score - a.score);
+}
+
+// ==========================================
+// 6. ANSWER GENERATION
+// ==========================================
+
+function generateAnswer(matches, language) {
+  if (matches.length === 0) {
+    return language === "ta"
+      ? "உங்கள் கேள்விக்கு பொருத்தமான திட்டத்தை இப்போது கண்டறிய முடியவில்லை. தயவுசெய்து உங்கள் தேவையைப் பற்றி மேலும் விவரிக்கவும். உதாரணமாக, விவசாய உதவி, பயிர் காப்பீடு, கல்வி உதவி, மருத்துவ உதவி அல்லது சிறு தொழில் கடன் பற்றி கேட்கலாம்."
+      : "I couldn't confidently identify a matching government scheme. Please explain your need in more detail. You can ask about farmer assistance, crop insurance, scholarships, healthcare, artisan support or small business loans.";
+  }
+
+  let answer = language === "ta"
+    ? "உங்கள் கேள்விக்கு பொருத்தமான அரசு திட்டங்களைக் கண்டறிந்துள்ளேன்.\n\n"
+    : "I found government schemes that may be relevant to your question.\n\n";
+
+  matches.forEach(({ scheme }) => {
+    if (language === "ta") {
+      answer += `திட்டம்: ${scheme.nameTa}\n`;
+      answer += `விளக்கம்: ${scheme.descriptionTa}\n`;
+      answer += `நன்மைகள்: ${scheme.benefitsTa}\n`;
+      answer += `அதிகாரப்பூர்வ இணையதளம்: ${scheme.officialUrl}\n`;
+      answer += `கடைசியாக சரிபார்த்த தேதி: ${scheme.lastVerified}\n\n`;
+    } else {
+      answer += `Scheme: ${scheme.name}\n`;
+      answer += `Description: ${scheme.description}\n`;
+      answer += `Benefits: ${scheme.benefits}\n`;
+      answer += `Official website: ${scheme.officialUrl}\n`;
+      answer += `Last checked: ${scheme.lastVerified}\n\n`;
+    }
+  });
+
+  answer += language === "ta"
+    ? "விண்ணப்பிப்பதற்கு முன் அதிகாரப்பூர்வ இணையதளத்தில் உங்கள் தகுதியையும் தற்போதைய திட்ட விதிமுறைகளையும் சரிபார்க்கவும். திட்டப் பொருத்தம் என்பது தகுதி உறுதிப்படுத்தல் அல்ல."
+    : "Before applying, verify your eligibility and current scheme rules through the official government website. A scheme match does not confirm your eligibility.";
+
+  return answer;
+}
+
+// ==========================================
+// 7. HOME ROUTE
+// ==========================================
+
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "Welcome to VoiceSakhi API",
+    status: "running",
+    version: "3.3",
+    totalSchemes: schemes.length
+  });
+});
+
+// ==========================================
+// 8. HEALTH CHECK
+// ==========================================
+
+app.get("/api/health", (req, res) => {
+  res.json({
+    success: true,
+    status: "healthy",
+    service: "VoiceSakhi Backend",
+    version: "3.3",
+    totalSchemes: schemes.length
+  });
+});
+
+// ==========================================
+// 9. GET ALL SCHEMES
+// ==========================================
+
+app.get("/api/schemes", (req, res) => {
+  let filteredSchemes = [...schemes];
+
+  const category = String(req.query.category || "").trim();
+  const query = normalizeText(req.query.q || "");
+
+  if (category) {
+    filteredSchemes = filteredSchemes.filter(
+      scheme => scheme.category.toLowerCase() === category.toLowerCase()
+    );
+  }
+
+  if (query) {
+    filteredSchemes = filteredSchemes.filter(scheme => {
+      const searchable = normalizeText([
+        scheme.name,
+        scheme.nameTa,
+        scheme.category,
+        scheme.description,
+        scheme.descriptionTa,
+        scheme.benefits,
+        scheme.benefitsTa
+      ].join(" "));
+
+      return searchable.includes(query);
+    });
+  }
+
+  res.json({
+    success: true,
+    count: filteredSchemes.length,
+    schemes: filteredSchemes
+  });
+});
+
+// ==========================================
+// 10. GET SCHEME CATEGORIES
+// ==========================================
+
+app.get("/api/categories", (req, res) => {
+  const categories = [...new Set(
+    schemes.map(scheme => scheme.category)
+  )];
+
+  res.json({
+    success: true,
+    count: categories.length,
+    categories
+  });
+});
+
+// ==========================================
+// 11. GET SCHEME BY ID
+// ==========================================
+
+app.get("/api/schemes/:id", (req, res) => {
+  const scheme = schemes.find(
+    item => item.id === Number(req.params.id)
+  );
+
+  if (!scheme) {
+    return res.status(404).json({
+      success: false,
+      message: "Scheme not found"
+    });
+  }
+
+  res.json({
+    success: true,
+    scheme
+  });
+});
+
+// ==========================================
+// 12. CHAT API
+// ==========================================
+
+app.post("/api/chat", (req, res) => {
+  const message = req.body.message || req.body.question || "";
+
+  if (typeof message !== "string" || !message.trim()) {
+    return res.status(400).json({
+      success: false,
+      message: "Please enter a question."
+    });
+  }
+
+  if (message.length > 2000) {
+    return res.status(400).json({
+      success: false,
+      message: "Please keep your question under 2000 characters."
+    });
+  }
+
+  const language = detectLanguage(
+    message,
+    req.body.language
+  );
+
+  const matches = matchSchemes(message);
+  const answer = generateAnswer(matches, language);
+
+  const matchedSchemes = matches.map(({ scheme, score }) => ({
+    ...scheme,
+    matchScore: score
+  }));
+
+  res.json({
+    success: true,
+    language,
+    answer,
+    schemes: matchedSchemes,
+    matchCount: matchedSchemes.length,
+    categories: [...new Set(
+      matchedSchemes.map(item => item.category)
+    )],
+    understanding: {
+      method: "weighted-phrase-and-keyword-matching-v3.3",
+      matched: matchedSchemes.length > 0,
+      confidence: matches.length === 0
+        ? "low"
+        : matches[0].score >= 5
+          ? "high"
+          : matches[0].score >= 2
+            ? "medium"
+            : "low"
+    },
+    verified: false,
+    notice: language === "ta"
+      ? "இது ஒரு தகவல் வழங்கும் முன்மாதிரி. தற்போதைய தகுதி, விண்ணப்பத் தேதிகள் மற்றும் திட்ட விதிகளை அதிகாரப்பூர்வ இணையதளத்தில் சரிபார்க்கவும்."
+      : "This is an informational prototype. Verify current eligibility, application dates and scheme rules through the official government website."
+  });
+});
+
+// ==========================================
+// 13. INVALID ROUTE
+// ==========================================
+
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "API route not found."
+  });
+});
+
+// ==========================================
+// 14. ERROR HANDLER
+// ==========================================
+
+app.use((err, req, res, next) => {
+  console.error("Server error:", err.message);
+
+  res.status(500).json({
+    success: false,
+    message: "Something went wrong on the server."
+  });
+});
+
+// ==========================================
+// 15. START SERVER
+// ==========================================
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log("----------------------------------");
+  console.log("VoiceSakhi Backend v3.3");
+  console.log(`Server running at http://localhost:${PORT}`);
+  console.log(`Total schemes: ${schemes.length}`);
+  console.log("Weighted phrase matching enabled");
+  console.log("English matching enabled");
+  console.log("Tamil matching enabled");
+  console.log("Tanglish matching enabled");
+  console.log("Category filtering enabled");
+  console.log("----------------------------------");
+});
